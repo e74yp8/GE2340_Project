@@ -1,0 +1,53 @@
+"""CityU Course Timetable Optimization package (Attention-NN + MCP)."""
+
+from src.catalog import (
+    DAY_NAMES,
+    DEFAULT_CATALOG_PATH,
+    DEFAULT_PROFILES_PATH,
+    NUM_DAYS,
+    NUM_SLOTS,
+    SLOT_START_MIN,
+    SLOT_STEP_MIN,
+    RequirementSlot,
+    SectionCombo,
+    StudentProfile,
+    build_course_combos,
+    build_problem_slots,
+    check_exclusive,
+    check_prerequisites,
+    check_restrictions,
+    load_catalog,
+    load_profiles,
+    meetings_to_grid,
+)
+from src.preferences import (
+    UserPreference,
+    compute_day_gaps,
+    evaluate_schedule,
+    make_time_grid,
+)
+
+__all__ = [
+    "DAY_NAMES",
+    "DEFAULT_CATALOG_PATH",
+    "DEFAULT_PROFILES_PATH",
+    "NUM_DAYS",
+    "NUM_SLOTS",
+    "SLOT_START_MIN",
+    "SLOT_STEP_MIN",
+    "RequirementSlot",
+    "SectionCombo",
+    "StudentProfile",
+    "UserPreference",
+    "build_course_combos",
+    "build_problem_slots",
+    "check_exclusive",
+    "check_prerequisites",
+    "check_restrictions",
+    "compute_day_gaps",
+    "evaluate_schedule",
+    "load_catalog",
+    "load_profiles",
+    "make_time_grid",
+    "meetings_to_grid",
+]

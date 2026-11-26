@@ -1,0 +1,622 @@
+{
+  "environment": {
+    "device": "cuda",
+    "cuda_available": true,
+    "checkpoint_path": "checkpoints/attention_scheduler.pt",
+    "in_dist_course_pool_size": 623,
+    "unseen_course_pool_size": 156,
+    "pool_overlap": 0,
+    "teammate_csp_module": null,
+    "teammate_csp_name": null
+  },
+  "crn_invariance_check": {
+    "checked": 15,
+    "exact_invariance_rate_pct": 100.0,
+    "max_abs_logit_diff": 0.0,
+    "max_score_diff": 0.0
+  },
+  "in_distribution": {
+    "split_name": "in_distribution",
+    "num_problems": 200,
+    "methods": {
+      "training_oracle_ref": {
+        "n": 200,
+        "feasibility_rate_pct": 100.0,
+        "avg_pref_satisfaction": 82.25,
+        "avg_pref_satisfaction_feasible": 82.25,
+        "avg_total_score": 1.083,
+        "mean_score_gap_vs_oracle": 0.0,
+        "exact_match_rate_pct": 100.0,
+        "min_days_off_rate_pct": 90.4,
+        "avg_gap_hours": 1.4,
+        "avg_latency_ms": 1.773,
+        "p95_latency_ms": 4.098
+      },
+      "attention_raw_greedy": {
+        "n": 200,
+        "feasibility_rate_pct": 95.5,
+        "avg_pref_satisfaction": 77.52,
+        "avg_pref_satisfaction_feasible": 81.18,
+        "avg_total_score": -1.344,
+        "mean_score_gap_vs_oracle": 0.0848,
+        "exact_match_rate_pct": 70.0,
+        "min_days_off_rate_pct": 82.4,
+        "avg_gap_hours": 1.44,
+        "avg_latency_ms": 23.528,
+        "p95_latency_ms": 37.972
+      },
+      "attention_masked_greedy": {
+        "n": 200,
+        "feasibility_rate_pct": 95.5,
+        "avg_pref_satisfaction": 77.52,
+        "avg_pref_satisfaction_feasible": 81.18,
+        "avg_total_score": -1.344,
+        "mean_score_gap_vs_oracle": 0.0848,
+        "exact_match_rate_pct": 70.0,
+        "min_days_off_rate_pct": 82.4,
+        "avg_gap_hours": 1.44,
+        "avg_latency_ms": 22.99,
+        "p95_latency_ms": 36.265
+      },
+      "attention_masked_beam3": {
+        "n": 200,
+        "feasibility_rate_pct": 98.0,
+        "avg_pref_satisfaction": 79.48,
+        "avg_pref_satisfaction_feasible": 81.11,
+        "avg_total_score": -0.3387,
+        "mean_score_gap_vs_oracle": 0.0744,
+        "exact_match_rate_pct": 73.0,
+        "min_days_off_rate_pct": 85.6,
+        "avg_gap_hours": 1.508,
+        "avg_latency_ms": 28.422,
+        "p95_latency_ms": 45.897
+      },
+      "random_greedy": {
+        "n": 200,
+        "feasibility_rate_pct": 96.0,
+        "avg_pref_satisfaction": 68.49,
+        "avg_pref_satisfaction_feasible": 71.34,
+        "avg_total_score": -2.049,
+        "mean_score_gap_vs_oracle": 0.6352,
+        "exact_match_rate_pct": 16.0,
+        "min_days_off_rate_pct": 72.0,
+        "avg_gap_hours": 2.388,
+        "avg_latency_ms": 0.22,
+        "p95_latency_ms": 0.344
+      }
+    }
+  },
+  "unseen_courses_shuffled_crns": {
+    "split_name": "unseen_courses_shuffled_crns",
+    "num_problems": 200,
+    "methods": {
+      "training_oracle_ref": {
+        "n": 200,
+        "feasibility_rate_pct": 100.0,
+        "avg_pref_satisfaction": 82.86,
+        "avg_pref_satisfaction_feasible": 82.86,
+        "avg_total_score": 1.011,
+        "mean_score_gap_vs_oracle": 0.0,
+        "exact_match_rate_pct": 100.0,
+        "min_days_off_rate_pct": 90.78,
+        "avg_gap_hours": 1.488,
+        "avg_latency_ms": 2.267,
+        "p95_latency_ms": 5.69
+      },
+      "attention_raw_greedy": {
+        "n": 200,
+        "feasibility_rate_pct": 96.0,
+        "avg_pref_satisfaction": 78.02,
+        "avg_pref_satisfaction_feasible": 81.27,
+        "avg_total_score": -1.061,
+        "mean_score_gap_vs_oracle": 0.0833,
+        "exact_match_rate_pct": 67.0,
+        "min_days_off_rate_pct": 84.4,
+        "avg_gap_hours": 1.725,
+        "avg_latency_ms": 23.849,
+        "p95_latency_ms": 37.566
+      },
+      "attention_masked_greedy": {
+        "n": 200,
+        "feasibility_rate_pct": 96.0,
+        "avg_pref_satisfaction": 78.02,
+        "avg_pref_satisfaction_feasible": 81.27,
+        "avg_total_score": -1.061,
+        "mean_score_gap_vs_oracle": 0.0833,
+        "exact_match_rate_pct": 67.0,
+        "min_days_off_rate_pct": 84.4,
+        "avg_gap_hours": 1.725,
+        "avg_latency_ms": 23.438,
+        "p95_latency_ms": 36.048
+      },
+      "attention_masked_beam3": {
+        "n": 200,
+        "feasibility_rate_pct": 96.5,
+        "avg_pref_satisfaction": 78.47,
+        "avg_pref_satisfaction_feasible": 81.31,
+        "avg_total_score": -0.764,
+        "mean_score_gap_vs_oracle": 0.0856,
+        "exact_match_rate_pct": 66.0,
+        "min_days_off_rate_pct": 85.11,
+        "avg_gap_hours": 1.72,
+        "avg_latency_ms": 30.127,
+        "p95_latency_ms": 49.854
+      },
+      "random_greedy": {
+        "n": 200,
+        "feasibility_rate_pct": 95.0,
+        "avg_pref_satisfaction": 69.32,
+        "avg_pref_satisfaction_feasible": 72.97,
+        "avg_total_score": -3.6347,
+        "mean_score_gap_vs_oracle": 0.5997,
+        "exact_match_rate_pct": 16.0,
+        "min_days_off_rate_pct": 73.76,
+        "avg_gap_hours": 2.57,
+        "avg_latency_ms": 0.219,
+        "p95_latency_ms": 0.319
+      }
+    }
+  },
+  "student_profiles": [
+    {
+      "profile_id": "cs_year4_real_anon",
+      "label": "Year 4 BSCCS (Anonymized Final-Year Degree Audit)",
+      "num_slots": 3,
+      "total_candidates": 53,
+      "scenario": "Lessons after 12:30, at least 1 day off, dense timetable, prefer CS4493 over CS4296 unless timing is much better",
+      "feedback": "Also bump CS4491 priority",
+      "methods": {
+        "training_oracle_ref": {
+          "feasible": true,
+          "pref_satisfaction": 94.13,
+          "total_score": 2.4842,
+          "free_weekdays": 3,
+          "min_days_off_met": true,
+          "total_gap_hours": 0.5,
+          "total_credits": 9.0,
+          "courses": [
+            "CS4493 (C01+T01)",
+            "CS3391 (C61+T61)",
+            "GE1102 (C01+T01)"
+          ],
+          "time_ms": 3.189
+        },
+        "attention_raw_greedy": {
+          "feasible": true,
+          "pref_satisfaction": 94.13,
+          "total_score": 2.4842,
+          "free_weekdays": 3,
+          "min_days_off_met": true,
+          "total_gap_hours": 0.5,
+          "total_credits": 9.0,
+          "courses": [
+            "CS4493 (C01+T01)",
+            "CS3391 (C61+T61)",
+            "GE1205 (S01)"
+          ],
+          "time_ms": 23.536
+        },
+        "attention_masked_greedy": {
+          "feasible": true,
+          "pref_satisfaction": 94.13,
+          "total_score": 2.4842,
+          "free_weekdays": 3,
+          "min_days_off_met": true,
+          "total_gap_hours": 0.5,
+          "total_credits": 9.0,
+          "courses": [
+            "CS4493 (C01+T01)",
+            "CS3391 (C61+T61)",
+            "GE1205 (S01)"
+          ],
+          "time_ms": 24.76
+        },
+        "attention_masked_beam3": {
+          "feasible": true,
+          "pref_satisfaction": 94.13,
+          "total_score": 2.4842,
+          "free_weekdays": 3,
+          "min_days_off_met": true,
+          "total_gap_hours": 0.5,
+          "total_credits": 9.0,
+          "courses": [
+            "CS4493 (C01+T01)",
+            "CS4489 (C61+T61)",
+            "GE1205 (S01)"
+          ],
+          "time_ms": 36.629
+        },
+        "random_greedy": {
+          "feasible": true,
+          "pref_satisfaction": 86.67,
+          "total_score": 1.86,
+          "free_weekdays": 2,
+          "min_days_off_met": true,
+          "total_gap_hours": 2.5,
+          "total_credits": 9.0,
+          "courses": [
+            "CS4489 (C61+T61)",
+            "CS3481 (C61+T62)",
+            "GE1102 (C01+T01)"
+          ],
+          "time_ms": 0.276
+        }
+      },
+      "after_feedback_beam3": {
+        "feasible": true,
+        "pref_satisfaction": 97.42,
+        "total_score": 2.5392,
+        "free_weekdays": 2,
+        "min_days_off_met": true,
+        "total_gap_hours": 0.0,
+        "total_credits": 9.0,
+        "courses": [
+          "CS4491 (C61+T61)",
+          "CS4493 (C01+T01)",
+          "GE1102 (C01+T01)"
+        ],
+        "time_ms": 28.484
+      },
+      "mcp_tool_ok": true
+    },
+    {
+      "profile_id": "cs_year1_semB_syn",
+      "label": "Year 1 BSCCS (Synthetic Sem B Full Core Load)",
+      "num_slots": 6,
+      "total_candidates": 23,
+      "scenario": "Avoid mornings before 10:30, keep Fridays free, dense timetable",
+      "feedback": "Finish before 18:00 as well",
+      "methods": {
+        "training_oracle_ref": {
+          "feasible": true,
+          "pref_satisfaction": 80.84,
+          "total_score": 0.8036,
+          "free_weekdays": 1,
+          "min_days_off_met": true,
+          "total_gap_hours": 1.0,
+          "total_credits": 17.0,
+          "courses": [
+            "GE2410 (T10)",
+            "MA1503 (CB1+TB1)",
+            "CS2613 (S01)",
+            "CS2402 (CA1+TA1)",
+            "CS3103 (CA1+TA1)",
+            "CS2312 (C01+T01)"
+          ],
+          "time_ms": 2.374
+        },
+        "attention_raw_greedy": {
+          "feasible": true,
+          "pref_satisfaction": 71.43,
+          "total_score": 0.52,
+          "free_weekdays": 1,
+          "min_days_off_met": true,
+          "total_gap_hours": 4.0,
+          "total_credits": 17.0,
+          "courses": [
+            "GE2410 (T10)",
+            "MA1503 (CB1+TB1)",
+            "CS2613 (S01)",
+            "CS2402 (CA1+TA1)",
+            "CS3103 (CA1+TA3)",
+            "CS2312 (C01+T01)"
+          ],
+          "time_ms": 39.606
+        },
+        "attention_masked_greedy": {
+          "feasible": true,
+          "pref_satisfaction": 71.43,
+          "total_score": 0.52,
+          "free_weekdays": 1,
+          "min_days_off_met": true,
+          "total_gap_hours": 4.0,
+          "total_credits": 17.0,
+          "courses": [
+            "GE2410 (T10)",
+            "MA1503 (CB1+TB1)",
+            "CS2613 (S01)",
+            "CS2402 (CA1+TA1)",
+            "CS3103 (CA1+TA3)",
+            "CS2312 (C01+T01)"
+          ],
+          "time_ms": 32.824
+        },
+        "attention_masked_beam3": {
+          "feasible": true,
+          "pref_satisfaction": 71.43,
+          "total_score": 0.52,
+          "free_weekdays": 1,
+          "min_days_off_met": true,
+          "total_gap_hours": 4.0,
+          "total_credits": 17.0,
+          "courses": [
+            "GE2410 (T10)",
+            "MA1503 (CB1+TB1)",
+            "CS2613 (S01)",
+            "CS2402 (CB1+TB1)",
+            "CS3103 (CA1+TA3)",
+            "CS2312 (C01+T01)"
+          ],
+          "time_ms": 40.844
+        },
+        "random_greedy": {
+          "feasible": true,
+          "pref_satisfaction": 23.38,
+          "total_score": -1.7655,
+          "free_weekdays": 0,
+          "min_days_off_met": false,
+          "total_gap_hours": 6.0,
+          "total_credits": 17.0,
+          "courses": [
+            "MA1503 (CB1+TB1)",
+            "CS2613 (S01)",
+            "CS2312 (C01+T02)",
+            "CS3103 (CA1+TA1)",
+            "CS2402 (C01+T03)",
+            "GE2410 (T01)"
+          ],
+          "time_ms": 0.198
+        }
+      },
+      "after_feedback_beam3": {
+        "feasible": true,
+        "pref_satisfaction": 71.43,
+        "total_score": 0.52,
+        "free_weekdays": 1,
+        "min_days_off_met": true,
+        "total_gap_hours": 4.0,
+        "total_credits": 17.0,
+        "courses": [
+          "GE2410 (T10)",
+          "MA1503 (CB1+TB1)",
+          "CS2613 (S01)",
+          "CS2402 (CB1+TB1)",
+          "CS3103 (CA1+TA3)",
+          "CS2312 (C01+T01)"
+        ],
+        "time_ms": 41.006
+      },
+      "mcp_tool_ok": true
+    },
+    {
+      "profile_id": "cs_year2_semB_syn",
+      "label": "Year 2 BSCCS (Synthetic Sem B Core + Electives)",
+      "num_slots": 5,
+      "total_candidates": 61,
+      "scenario": "No classes Wed 14:00-16:00, at least 1 day off, focus on AI/NLP electives",
+      "feedback": "Avoid mornings before 10:30 and keep dense",
+      "methods": {
+        "training_oracle_ref": {
+          "feasible": true,
+          "pref_satisfaction": 86.82,
+          "total_score": 1.274,
+          "free_weekdays": 3,
+          "min_days_off_met": true,
+          "total_gap_hours": 5.0,
+          "total_credits": 15.0,
+          "courses": [
+            "CS3342 (C01+T01)",
+            "JC2066 (CA1+TA1)",
+            "CS4486 (C01+T01)",
+            "CS4386 (C61+T62)",
+            "CS4186 (C61+T61)"
+          ],
+          "time_ms": 11.068
+        },
+        "attention_raw_greedy": {
+          "feasible": true,
+          "pref_satisfaction": 86.82,
+          "total_score": 1.274,
+          "free_weekdays": 3,
+          "min_days_off_met": true,
+          "total_gap_hours": 5.0,
+          "total_credits": 15.0,
+          "courses": [
+            "CS3342 (C01+T01)",
+            "JC2066 (CA1+TA1)",
+            "CS4186 (C61+T61)",
+            "CS4386 (C61+T62)",
+            "CS4486 (C01+T01)"
+          ],
+          "time_ms": 36.591
+        },
+        "attention_masked_greedy": {
+          "feasible": true,
+          "pref_satisfaction": 86.82,
+          "total_score": 1.274,
+          "free_weekdays": 3,
+          "min_days_off_met": true,
+          "total_gap_hours": 5.0,
+          "total_credits": 15.0,
+          "courses": [
+            "CS3342 (C01+T01)",
+            "JC2066 (CA1+TA1)",
+            "CS4186 (C61+T61)",
+            "CS4386 (C61+T62)",
+            "CS4486 (C01+T01)"
+          ],
+          "time_ms": 34.359
+        },
+        "attention_masked_beam3": {
+          "feasible": true,
+          "pref_satisfaction": 86.82,
+          "total_score": 1.274,
+          "free_weekdays": 3,
+          "min_days_off_met": true,
+          "total_gap_hours": 5.0,
+          "total_credits": 15.0,
+          "courses": [
+            "CS3342 (C01+T01)",
+            "JC2066 (CB1+TB1)",
+            "CS4186 (C61+T61)",
+            "CS4486 (C01+T01)",
+            "CS4386 (C61+T62)"
+          ],
+          "time_ms": 47.864
+        },
+        "random_greedy": {
+          "feasible": true,
+          "pref_satisfaction": 87.87,
+          "total_score": 1.0365,
+          "free_weekdays": 2,
+          "min_days_off_met": true,
+          "total_gap_hours": 3.5,
+          "total_credits": 15.0,
+          "courses": [
+            "CS3342 (C01+T02)",
+            "JC2066 (CA1+TA1)",
+            "CS4186 (C61+T61)",
+            "CS4486 (C01+T03)",
+            "CS4489 (C61+T61)"
+          ],
+          "time_ms": 0.327
+        }
+      },
+      "after_feedback_beam3": {
+        "feasible": true,
+        "pref_satisfaction": 84.24,
+        "total_score": 1.586,
+        "free_weekdays": 3,
+        "min_days_off_met": true,
+        "total_gap_hours": 5.0,
+        "total_credits": 15.0,
+        "courses": [
+          "CS3342 (C01+T01)",
+          "JC2066 (CB1+TB1)",
+          "CS4186 (C61+T61)",
+          "CS4386 (C61+T62)",
+          "CS4486 (C01+T03)"
+        ],
+        "time_ms": 45.794
+      },
+      "mcp_tool_ok": true
+    },
+    {
+      "profile_id": "cs_year3_semB_syn",
+      "label": "Year 3 BSCCS (Synthetic Sem B Core + Electives + GE)",
+      "num_slots": 5,
+      "total_candidates": 67,
+      "scenario": "Finish before 18:00, dense compact schedule, >=1 day off, security/cloud focus",
+      "feedback": "Keep Mondays free if possible",
+      "methods": {
+        "training_oracle_ref": {
+          "feasible": true,
+          "pref_satisfaction": 87.49,
+          "total_score": 1.856,
+          "free_weekdays": 2,
+          "min_days_off_met": true,
+          "total_gap_hours": 2.0,
+          "total_credits": 15.0,
+          "courses": [
+            "CS3342 (C01+T01)",
+            "JC2066 (CA1+TA1)",
+            "CS4293 (C01+T02)",
+            "CS3189 (C01+T01)",
+            "GE1102 (C01+T01)"
+          ],
+          "time_ms": 8.056
+        },
+        "attention_raw_greedy": {
+          "feasible": true,
+          "pref_satisfaction": 82.82,
+          "total_score": 1.7265,
+          "free_weekdays": 2,
+          "min_days_off_met": true,
+          "total_gap_hours": 4.0,
+          "total_credits": 15.0,
+          "courses": [
+            "CS3342 (C01+T01)",
+            "JC2066 (CA1+TA1)",
+            "CS4293 (C01+T02)",
+            "CS4493 (C01+T01)",
+            "GE1120 (CA1)"
+          ],
+          "time_ms": 33.03
+        },
+        "attention_masked_greedy": {
+          "feasible": true,
+          "pref_satisfaction": 82.82,
+          "total_score": 1.7265,
+          "free_weekdays": 2,
+          "min_days_off_met": true,
+          "total_gap_hours": 4.0,
+          "total_credits": 15.0,
+          "courses": [
+            "CS3342 (C01+T01)",
+            "JC2066 (CA1+TA1)",
+            "CS4293 (C01+T02)",
+            "CS4493 (C01+T01)",
+            "GE1120 (CA1)"
+          ],
+          "time_ms": 36.959
+        },
+        "attention_masked_beam3": {
+          "feasible": true,
+          "pref_satisfaction": 82.45,
+          "total_score": 1.5497,
+          "free_weekdays": 2,
+          "min_days_off_met": true,
+          "total_gap_hours": 2.5,
+          "total_credits": 15.0,
+          "courses": [
+            "CS3342 (C01+T01)",
+            "JC2066 (C01+T02)",
+            "CS4293 (C01+T02)",
+            "CS4186 (C61+T62)",
+            "GE1127 (C01)"
+          ],
+          "time_ms": 50.028
+        },
+        "random_greedy": {
+          "feasible": true,
+          "pref_satisfaction": 75.66,
+          "total_score": 0.9516,
+          "free_weekdays": 1,
+          "min_days_off_met": true,
+          "total_gap_hours": 4.0,
+          "total_credits": 15.0,
+          "courses": [
+            "CS3342 (C01+T03)",
+            "JC2066 (CB1+TB1)",
+            "CS4486 (C01+T02)",
+            "CS3391 (C61+T61)",
+            "GE1205 (S03)"
+          ],
+          "time_ms": 0.368
+        }
+      },
+      "after_feedback_beam3": {
+        "feasible": true,
+        "pref_satisfaction": 82.82,
+        "total_score": 1.7265,
+        "free_weekdays": 2,
+        "min_days_off_met": true,
+        "total_gap_hours": 4.0,
+        "total_credits": 15.0,
+        "courses": [
+          "CS3342 (C01+T01)",
+          "JC2066 (CA1+TA1)",
+          "CS4293 (C01+T02)",
+          "CS4493 (C01+T01)",
+          "GE1120 (CA1)"
+        ],
+        "time_ms": 54.03
+      },
+      "mcp_tool_ok": true
+    }
+  ],
+  "attention_figure_stats": {
+    "num_tokens": 20,
+    "num_conflict_pairs": 57,
+    "mean_attn_conflict": 0.0412,
+    "mean_attn_same_slot": 0.04742,
+    "mean_attn_compatible": 0.06449
+  },
+  "artifacts": [
+    "results/benchmark_summary.json",
+    "results/benchmark_summary.md",
+    "results/fig_benchmark_comparison.png",
+    "results/fig_timetable_heatmap.png",
+    "results/fig_attention_weights.png"
+  ]
+}

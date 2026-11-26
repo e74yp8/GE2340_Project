@@ -1,0 +1,314 @@
+{
+  "term": 202702,
+  "semester": "Semester B 2026/27",
+  "profiles": [
+    {
+      "profile_id": "cs_year4_real_anon",
+      "label": "Year 4 BSCCS (Anonymized Final-Year Degree Audit)",
+      "major": "CSC",
+      "cohort": 2023,
+      "credits_applied": 117.0,
+      "credits_required": 120.0,
+      "max_credits": 144.0,
+      "completed_courses": [
+        "CS1302",
+        "CHEM1300",
+        "GE1401",
+        "GE2410",
+        "GE9991",
+        "GE3202",
+        "GE1305",
+        "GE2239",
+        "MA1200",
+        "MA1201",
+        "JC2066",
+        "CHIN1001",
+        "CS2115",
+        "CS2204",
+        "CS2310",
+        "CS2312",
+        "CS2402",
+        "CS2611",
+        "CS3103",
+        "CS3201",
+        "CS3334",
+        "CS3342",
+        "CS3343",
+        "CS3402",
+        "CS3505",
+        "CS4335",
+        "MA2185",
+        "CB2100",
+        "CS3483",
+        "CS4186",
+        "CS4486"
+      ],
+      "in_progress_courses": [
+        "CS4182",
+        "CS4487",
+        "CS4514",
+        "EN4262",
+        "GE1501",
+        "GE2340"
+      ],
+      "requirement_slots": [
+        {
+          "slot_id": "y4_cs_elective_req",
+          "name": "CS Major Elective (Required 3 cr)",
+          "required": true,
+          "registration_round": 2,
+          "courses": [
+            "CS3185", "CS3189", "CS3283", "CS3346", "CS3356", "CS3382",
+            "CS3383", "CS3391", "CS3481", "CS4185", "CS4187", "CS4188",
+            "CS4280", "CS4284", "CS4285", "CS4286", "CS4288", "CS4289",
+            "CS4293", "CS4295", "CS4296", "CS4297", "CS4298", "CS4348",
+            "CS4367", "CS4381", "CS4385", "CS4386", "CS4389", "CS4394",
+            "CS4480", "CS4482", "CS4485", "CS4489", "CS4490", "CS4491",
+            "CS4493", "CS4552", "MA2172"
+          ]
+        },
+        {
+          "slot_id": "y4_cs_elective_opt",
+          "name": "CS Major Elective (Optional Free Elective)",
+          "required": false,
+          "registration_round": 2,
+          "courses": [
+            "CS3185", "CS3189", "CS3283", "CS3346", "CS3356", "CS3382",
+            "CS3383", "CS3391", "CS3481", "CS4185", "CS4187", "CS4188",
+            "CS4280", "CS4284", "CS4285", "CS4286", "CS4288", "CS4289",
+            "CS4293", "CS4295", "CS4296", "CS4297", "CS4298", "CS4348",
+            "CS4367", "CS4381", "CS4385", "CS4386", "CS4389", "CS4394",
+            "CS4480", "CS4482", "CS4485", "CS4489", "CS4490", "CS4491",
+            "CS4493", "CS4552", "MA2172"
+          ]
+        },
+        {
+          "slot_id": "y4_ge_free_opt",
+          "name": "GE / Free Elective (Optional)",
+          "required": false,
+          "registration_round": 3,
+          "courses": [
+            "GE1102", "GE1109", "GE1120", "GE1127", "GE1129",
+            "GE1132", "GE1137", "GE1202", "GE1204", "GE1205",
+            "GE1209", "GE1308", "GE1313", "GE1318", "GE1337"
+          ]
+        }
+      ]
+    },
+    {
+      "profile_id": "cs_year1_semB_syn",
+      "label": "Year 1 BSCCS (Synthetic Sem B Full Core Load)",
+      "major": "CSC",
+      "cohort": 2025,
+      "credits_applied": 18.0,
+      "credits_required": 120.0,
+      "max_credits": 144.0,
+      "completed_courses": [
+        "CS1302",
+        "CS2115",
+        "CS2310",
+        "GE1401",
+        "LC0200A",
+        "MA1200"
+      ],
+      "in_progress_courses": [],
+      "requirement_slots": [
+        {
+          "slot_id": "y1_ge2410",
+          "name": "English for Engineering (GE2410)",
+          "required": true,
+          "registration_round": 3,
+          "courses": ["GE2410"]
+        },
+        {
+          "slot_id": "y1_ma1503",
+          "name": "Linear Algebra with Applications (MA1503)",
+          "required": true,
+          "registration_round": 1,
+          "courses": ["MA1503"]
+        },
+        {
+          "slot_id": "y1_cs2613",
+          "name": "Seminars on Contemporary Technology (CS2613)",
+          "required": true,
+          "registration_round": 1,
+          "courses": ["CS2613"]
+        },
+        {
+          "slot_id": "y1_cs2402",
+          "name": "Computational Probability Modeling (CS2402)",
+          "required": true,
+          "registration_round": 1,
+          "courses": ["CS2402"]
+        },
+        {
+          "slot_id": "y1_cs3103",
+          "name": "Operating Systems (CS3103)",
+          "required": true,
+          "registration_round": 1,
+          "courses": ["CS3103"]
+        },
+        {
+          "slot_id": "y1_cs2312",
+          "name": "Problem Solving and Programming (CS2312)",
+          "required": true,
+          "registration_round": 1,
+          "courses": ["CS2312"]
+        }
+      ]
+    },
+    {
+      "profile_id": "cs_year2_semB_syn",
+      "label": "Year 2 BSCCS (Synthetic Sem B Core + Electives)",
+      "major": "CSC",
+      "cohort": 2025,
+      "credits_applied": 48.0,
+      "credits_required": 120.0,
+      "max_credits": 144.0,
+      "completed_courses": [
+        "CS1302",
+        "CS2115",
+        "CS2204",
+        "CS2310",
+        "CS2312",
+        "CS2402",
+        "CS2613",
+        "CS3103",
+        "CS3201",
+        "CS3334",
+        "CS3402",
+        "GE1401",
+        "GE2410",
+        "MA1200",
+        "MA1201",
+        "MA1503",
+        "MA2185"
+      ],
+      "in_progress_courses": [],
+      "requirement_slots": [
+        {
+          "slot_id": "y2_cs3342",
+          "name": "Software Design (CS3342)",
+          "required": true,
+          "registration_round": 1,
+          "courses": ["CS3342"]
+        },
+        {
+          "slot_id": "y2_jc2066",
+          "name": "IT Professionals: Ethical, Legal and Social Issues (JC2066)",
+          "required": true,
+          "registration_round": 1,
+          "courses": ["JC2066"]
+        },
+        {
+          "slot_id": "y2_cs_elective_1",
+          "name": "CS Major Elective 1",
+          "required": true,
+          "registration_round": 2,
+          "courses": [
+            "CS3189", "CS3391", "CS3481", "CS4186", "CS4286",
+            "CS4293", "CS4296", "CS4386", "CS4486", "CS4489", "CS4491"
+          ]
+        },
+        {
+          "slot_id": "y2_cs_elective_2",
+          "name": "CS Major Elective 2",
+          "required": true,
+          "registration_round": 2,
+          "courses": [
+            "CS3189", "CS3391", "CS3481", "CS4186", "CS4286",
+            "CS4293", "CS4296", "CS4386", "CS4486", "CS4489", "CS4491"
+          ]
+        },
+        {
+          "slot_id": "y2_cs_elective_3",
+          "name": "CS Major Elective 3",
+          "required": true,
+          "registration_round": 2,
+          "courses": [
+            "CS3189", "CS3391", "CS3481", "CS4186", "CS4286",
+            "CS4293", "CS4296", "CS4386", "CS4486", "CS4489", "CS4491"
+          ]
+        }
+      ]
+    },
+    {
+      "profile_id": "cs_year3_semB_syn",
+      "label": "Year 3 BSCCS (Synthetic Sem B Core + Electives + GE)",
+      "major": "CSC",
+      "cohort": 2024,
+      "credits_applied": 78.0,
+      "credits_required": 120.0,
+      "max_credits": 144.0,
+      "completed_courses": [
+        "CS1302",
+        "CS2115",
+        "CS2204",
+        "CS2310",
+        "CS2312",
+        "CS2402",
+        "CS2611",
+        "CS3103",
+        "CS3201",
+        "CS3334",
+        "CS3343",
+        "CS3402",
+        "CS4487",
+        "GE1401",
+        "GE1501",
+        "GE2410",
+        "MA1200",
+        "MA1201",
+        "MA2185"
+      ],
+      "in_progress_courses": [],
+      "requirement_slots": [
+        {
+          "slot_id": "y3_cs3342",
+          "name": "Software Design (CS3342)",
+          "required": true,
+          "registration_round": 1,
+          "courses": ["CS3342"]
+        },
+        {
+          "slot_id": "y3_jc2066",
+          "name": "IT Professionals: Ethical, Legal and Social Issues (JC2066)",
+          "required": true,
+          "registration_round": 1,
+          "courses": ["JC2066"]
+        },
+        {
+          "slot_id": "y3_cs_elective_1",
+          "name": "CS Major Elective 1",
+          "required": true,
+          "registration_round": 2,
+          "courses": [
+            "CS3189", "CS3391", "CS3481", "CS4186", "CS4286", "CS4293",
+            "CS4296", "CS4386", "CS4486", "CS4489", "CS4491", "CS4493"
+          ]
+        },
+        {
+          "slot_id": "y3_cs_elective_2",
+          "name": "CS Major Elective 2",
+          "required": true,
+          "registration_round": 2,
+          "courses": [
+            "CS3189", "CS3391", "CS3481", "CS4186", "CS4286", "CS4293",
+            "CS4296", "CS4386", "CS4486", "CS4489", "CS4491", "CS4493"
+          ]
+        },
+        {
+          "slot_id": "y3_ge_elective",
+          "name": "Gateway Education Elective",
+          "required": true,
+          "registration_round": 3,
+          "courses": [
+            "GE1102", "GE1109", "GE1120", "GE1127", "GE1132",
+            "GE1202", "GE1204", "GE1205", "GE1209", "GE1308",
+            "GE1313", "GE1318"
+          ]
+        }
+      ]
+    }
+  ]
+}
