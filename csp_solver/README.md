@@ -46,13 +46,39 @@ cd attention_scheduler
 python -m src.benchmark --teammate-csp-module csp_solver.src
 ```
 
+## Standalone MCP Server & Agent Skill (`cityu-timetable-csp`)
+
+`csp_solver` also ships its own standalone **FastMCP stdio server** (`csp_solver/src/mcp_server.py`) and **Agent Skill** (`csp_solver/skill/cityu-timetable-csp/SKILL.md`) with **zero PyTorch dependency** and full multi-major, multi-college, and multi-term self-service:
+
+- **MCP config template:** [`csp_solver/mcp_config.example.json`](mcp_config.example.json)
+- **Agent Skill:** [`csp_solver/skill/cityu-timetable-csp/SKILL.md`](skill/cityu-timetable-csp/SKILL.md)
+- **Run directly:** `python -m csp_solver.src.mcp_server`
+
+### Exposed MCP Tools (10)
+1. `list_student_profiles()` — List saved anonymized profiles.
+2. `get_student_progress(profile_id)` — Inspect degree progress and eligible requirement slots.
+3. `search_courses(subject, query, major, college, completed_courses, limit)` — Search any subject/major/college.
+4. `check_data_status(catalog_path, profiles_path)` — Validate CRN catalog & student profile availability.
+5. `refresh_crn_catalog(term, subjects, output_path, source, skip_details)` — Live-scrape CityU public Banner Dynamic Schedule (`bwckschd`, zero login required) and refresh cache.
+6. `parse_banweb_html_to_catalog(...)` — Offline HTML fallback for saved/browser-captured Banweb HTML.
+7. `ingest_degreeworks_audit(content, content_type, major, college, target_credits, profile_id, save_profile)` — Parse pasted text/HTML/JSON DegreeWorks audits for any major/college, strip personal identifiers, and return solver-ready `custom_slots`.
+8. `solve_with_csp(...)` — Exact branch-and-bound CSP solver with 3-round AIMS CRN checklist.
+9. `repair_schedule_with_csp(selected_crns, ...)` — Verify & repair an existing CRN list (e.g. from `cityu-timetable-attention` or a student's manual draft).
+10. `evaluate_crns(crns, ...)` — Score and validate any CRN list.
+
 ## CLI
 
 ```bash
 # from the repository root, with the project venv
-.venv\Scripts\python.exe -m csp_solver.src --list-profiles
-.venv\Scripts\python.exe -m csp_solver.src --profile cs_year4_real_anon --compare-attention
-.venv\Scripts\python.exe -m csp_solver.src --profile cs_year2_semB_syn --time-limit 5 --json
+python3 -m csp_solver.src --list-profiles
+python3 -m csp_solver.src --profile cs_year4_real_anon --compare-attention
+python3 -m csp_solver.src --profile cs_year2_semB_syn --time-limit 5 --json
+
+# solve directly from any student's DegreeWorks audit (.html / .txt / .json) and custom catalog
+python3 -m csp_solver.src \
+  --catalog data/courses_with_crn.json \
+  --degreeworks-file my_audit.html \
+  --major AC --college CB --target-credits 15 --json
 ```
 
 ## Search
