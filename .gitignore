@@ -31,3 +31,11 @@ Thumbs.db
 *59286090*
 Project-Description
 Phase1_Template.pdf
+
+# Personal DegreeWorks audits & Banweb HTML scrape caches
+degreeworks_audit.json
+*degreeworks*.html
+*degreeworks*.txt
+data/raw_html_*
+data/detail_html_*
+data/cache/
