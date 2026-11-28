@@ -27,6 +27,114 @@ _COURSE_CODE_RE = re.compile(r"[A-Z]{2,5}[0-9]{4}[A-Z]?")
 _TOKEN_RE = re.compile(r"\(|\)|[A-Za-z0-9_]+")
 _EXCHANGE_PROGS = frozenset({"EXFB", "EXGB", "VSTB"})
 
+_MAJOR_NAME_TO_CODE: dict[str, str] = {
+    "COMPUTER SCIENCE": "CSC",
+    "BSC COMPUTER SCIENCE": "CSC",
+    "BSC IN COMPUTER SCIENCE": "CSC",
+    "BACHELOR OF SCIENCE IN COMPUTER SCIENCE": "CSC",
+    "BSCCS": "CSC",
+    "BSCCC": "CSC",
+    "DATA SCIENCE": "DSC",
+    "DATA AND SYSTEMS ENGINEERING": "DSE",
+    "COMPUTER AND DATA ENGINEERING": "CDE",
+    "INFORMATION ENGINEERING": "INFE",
+    "ELECTRICAL ENGINEERING": "EE",
+    "ELECTRONIC AND ELECTRICAL ENGINEERING": "EE",
+    "ELECTRONIC AND COMMUNICATION ENGINEERING": "ECE",
+    "CYBERSECURITY": "CYBE",
+    "INFORMATION SYSTEMS": "IS",
+    "ACCOUNTANCY": "AC",
+    "FINANCE": "FIN",
+    "COMPUTATIONAL FINANCE": "CFIN",
+    "MARKETING": "MKT",
+    "MANAGEMENT": "MGT",
+    "MANAGEMENT SCIENCES": "MS",
+    "GLOBAL BUSINESS": "GBU",
+    "BUSINESS ECONOMICS": "BE",
+    "BUSINESS ANALYSIS": "BANL",
+    "MATHEMATICS": "MA",
+    "COMPUTING MATHEMATICS": "CM",
+    "PHYSICS": "PHY",
+    "CHEMISTRY": "CHEM",
+    "BIOMEDICAL ENGINEERING": "BME",
+    "BIOMEDICAL SCIENCES": "BMS",
+    "BIOLOGICAL SCIENCES": "BMS",
+    "MECHANICAL ENGINEERING": "MNE",
+    "AEROSPACE ENGINEERING": "AE",
+    "NUCLEAR AND RISK ENGINEERING": "NRE",
+    "MATERIALS SCIENCE AND ENGINEERING": "MSE",
+    "CIVIL ENGINEERING": "CVE",
+    "ARCHITECTURAL ENGINEERING": "ARCE",
+    "ARCHITECTURE": "ARCE",
+    "CREATIVE MEDIA": "CM",
+    "ENERGY SCIENCE AND ENGINEERING": "ESE",
+    "ENVIRONMENTAL SCIENCE AND ENGINEERING": "EVE",
+    "ENGLISH": "EN",
+    "LINGUISTICS": "LT",
+    "CHINESE HISTORY": "CHIS",
+    "LAW": "LW",
+    "LAWS": "LW",
+    "BACHELOR OF LAWS": "LW",
+    "VETERINARY MEDICINE": "VM",
+    "PSYCHOLOGY": "PSY",
+    "SOCIAL WORK": "SW",
+    "SOCIOLOGY": "SOC",
+    "PUBLIC POLICY AND POLITICS": "PPP",
+}
+
+_COLLEGE_NAME_TO_CODE: dict[str, str] = {
+    "COLLEGE OF COMPUTING": "CC",
+    "COLLEGE OF BUSINESS": "CB",
+    "COLLEGE OF ENGINEERING": "CENG",
+    "COLLEGE OF LIBERAL ARTS AND SOCIAL SCIENCES": "CLASS",
+    "COLLEGE OF SCIENCE": "CSCI",
+    "SCHOOL OF LAW": "SLW",
+    "SCHOOL OF CREATIVE MEDIA": "SCM",
+    "SCHOOL OF ENERGY AND ENVIRONMENT": "SEE",
+    "JOCKEY CLUB COLLEGE OF VETERINARY MEDICINE AND LIFE SCIENCES": "JCC",
+    "COLLEGE OF VETERINARY MEDICINE AND LIFE SCIENCES": "JCC",
+    "VETERINARY MEDICINE AND LIFE SCIENCES": "JCC",
+    "COLLEGE OF BIOMEDICINE": "CBM",
+}
+
+_COLLEGE_ALIAS_GROUPS: dict[str, frozenset[str]] = {
+    "CENG": frozenset({"CENG", "EG"}),
+    "EG": frozenset({"CENG", "EG"}),
+    "CLASS": frozenset({"CLASS", "CH"}),
+    "CH": frozenset({"CLASS", "CH"}),
+    "CSCI": frozenset({"CSCI", "SI"}),
+    "SI": frozenset({"CSCI", "SI"}),
+    "SLW": frozenset({"SLW", "FL"}),
+    "FL": frozenset({"SLW", "FL"}),
+    "SCM": frozenset({"SCM", "SM"}),
+    "SM": frozenset({"SCM", "SM"}),
+    "SEE": frozenset({"SEE", "E2"}),
+    "E2": frozenset({"SEE", "E2"}),
+    "JCC": frozenset({"JCC", "VM"}),
+    "VM": frozenset({"JCC", "VM"}),
+}
+
+
+def _norm_major_item(raw: str) -> str:
+    s = re.sub(r"\s+", " ", raw).strip().upper()
+    return _MAJOR_NAME_TO_CODE.get(s, s)
+
+
+def _norm_college_item(raw: str) -> str:
+    s = re.sub(r"\s+", " ", raw).strip().upper()
+    return _COLLEGE_NAME_TO_CODE.get(s, s)
+
+
+def _college_matches(student_college: str, restriction_items: set[str]) -> bool:
+    norm_student = _norm_college_item(student_college)
+    student_variants = _COLLEGE_ALIAS_GROUPS.get(norm_student, frozenset({norm_student}))
+    for item in restriction_items:
+        norm_item = _norm_college_item(item)
+        item_variants = _COLLEGE_ALIAS_GROUPS.get(norm_item, frozenset({norm_item}))
+        if student_variants & item_variants:
+            return True
+    return False
+
 
 @dataclass
 class SectionCombo:
@@ -69,6 +177,7 @@ class StudentProfile:
     credits_required: float
     max_credits: float
     requirement_slots: list[dict[str, Any]] = field(default_factory=list)
+    college: str | None = None
 
 
 def _parse_float(value: Any, default: float = 0.0) -> float:
@@ -190,6 +299,11 @@ def load_profiles(path: str | Path | None = None) -> list[StudentProfile]:
                 credits_required=float(item.get("credits_required", 120.0)),
                 max_credits=float(item.get("max_credits", 144.0)),
                 requirement_slots=list(item.get("requirement_slots", [])),
+                college=(
+                    str(item["college"]).strip().upper()
+                    if item.get("college")
+                    else None
+                ),
             )
         )
     return profiles
@@ -308,15 +422,15 @@ def check_restrictions(
     restrictions: list[str],
     major: str | None = None,
     minor: str | None = None,
-    college: str | None = "CC",
+    college: str | None = None,
 ) -> bool:
     """Check whether a student's major/minor/college satisfies section restrictions."""
     if not restrictions:
         return True
 
-    major_u = major.strip().upper() if major else None
-    minor_u = minor.strip().upper() if minor else None
-    college_u = college.strip().upper() if college else None
+    major_u = _norm_major_item(major) if major else None
+    minor_u = _norm_major_item(minor) if minor else None
+    college_u = _norm_college_item(college) if college else None
 
     for raw_r in restrictions:
         r = _clean_html_text(raw_r)
@@ -335,25 +449,29 @@ def check_restrictions(
             continue
 
         if prefix_l == "only for major":
-            if major_u is not None and major_u not in items:
+            norm_items = {_norm_major_item(it) for it in items}
+            if major_u is not None and major_u not in norm_items:
                 return False
         elif prefix_l == "not for major":
-            if major_u is not None and major_u in items:
+            norm_items = {_norm_major_item(it) for it in items}
+            if major_u is not None and major_u in norm_items:
                 return False
         elif prefix_l == "only for minor":
+            norm_items = {_norm_major_item(it) for it in items}
             if minor_u is not None:
-                if minor_u not in items:
+                if minor_u not in norm_items:
                     return False
             elif major_u is not None:
                 return False
         elif prefix_l == "not for minor":
-            if minor_u is not None and minor_u in items:
+            norm_items = {_norm_major_item(it) for it in items}
+            if minor_u is not None and minor_u in norm_items:
                 return False
         elif prefix_l == "only for college":
-            if college_u is not None and college_u not in items:
+            if college_u is not None and not _college_matches(college_u, items):
                 return False
         elif prefix_l == "not for college":
-            if college_u is not None and college_u in items:
+            if college_u is not None and _college_matches(college_u, items):
                 return False
         elif prefix_l == "only for programme":
             if major_u is not None:
@@ -361,7 +479,17 @@ def check_restrictions(
                     return False
                 if major_u in {"CSC", "CSC1"}:
                     if not any(
-                        p.startswith(("BSCCC", "BENGCC", "DBSC")) for p in items
+                        p.startswith(
+                            (
+                                "BSCCC",
+                                "BSCCS",
+                                "BENGCC",
+                                "DBSC",
+                                "BACHELOR OF SCIENCE",
+                                "BACHELOR OF ENGINEERING",
+                            )
+                        )
+                        for p in items
                     ):
                         return False
     return True
@@ -451,6 +579,7 @@ def build_course_combos(
     major: str | None = None,
     max_combos: int = 16,
     registration_round: int = 1,
+    college: str | None = None,
 ) -> list[SectionCombo]:
     """Build valid multi-component CityU section combinations for a course."""
     raw_sections = course.get("sections", [])
@@ -460,9 +589,9 @@ def build_course_combos(
             continue
         if not np.any(meetings_to_grid(s["meetings"]) > 0.0):
             continue
-        if major is not None:
+        if major is not None or college is not None:
             if not check_restrictions(
-                s.get("restrictions", []), major=major, minor=None, college="CC"
+                s.get("restrictions", []), major=major, minor=None, college=college
             ):
                 continue
         valid_secs.append(s)
@@ -578,6 +707,7 @@ def build_problem_slots(
                 major=profile.major,
                 max_combos=max_combos_per_course,
                 registration_round=reg_round,
+                college=getattr(profile, "college", None),
             )
             candidates.extend(combos)
 

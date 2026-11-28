@@ -32,16 +32,18 @@ def get_student_progress(profile_id: str) -> dict[str, Any]:
 def search_courses(
     subject: str | None = None,
     query: str | None = None,
-    major: str = "CSC",
+    major: str | None = None,
+    college: str | None = None,
     completed_courses: list[str] | None = None,
     limit: int = 20,
 ) -> dict[str, Any]:
-    """Search the CityU Sem B 2026/27 catalog by subject code, title keyword,
-    major restrictions, and prerequisite/exclusive-course eligibility."""
+    """Search the CityU catalog by subject code, title keyword, major/college
+    restrictions, and prerequisite/exclusive-course eligibility."""
     return agent_tools.search_courses(
         subject=subject,
         query=query,
         major=major,
+        college=college,
         completed_courses=completed_courses,
         limit=limit,
     )
@@ -61,7 +63,8 @@ def schedule_with_attention(
     course_prefs: dict[str, float] | None = None,
     mode: str = "beam",
     beam_width: int = 3,
-    major: str = "CSC",
+    major: str | None = None,
+    college: str | None = None,
 ) -> dict[str, Any]:
     """Generate a conflict-free CityU timetable using the standalone trained
     CRN-agnostic Conflict-Aware Attention Neural Network checkpoint.
@@ -83,6 +86,7 @@ def schedule_with_attention(
         mode=mode,
         beam_width=beam_width,
         major=major,
+        college=college,
     )
 
 
@@ -125,6 +129,82 @@ def render_timetable_heatmap(
         time_rules=time_rules,
         title=title,
         output_path=output_path,
+    )
+
+
+@mcp.tool()
+def check_data_status(
+    catalog_path: str | None = None,
+    profiles_path: str | None = None,
+) -> dict[str, Any]:
+    """Check whether CityU CRN catalog and student profile files exist and pass
+    schema validation, returning term/course stats and scaffold commands if missing."""
+    return agent_tools.check_data_status(
+        catalog_path=catalog_path,
+        profiles_path=profiles_path,
+    )
+
+
+@mcp.tool()
+def refresh_crn_catalog(
+    term: str = "202702",
+    subjects: list[str] | None = None,
+    output_path: str | None = None,
+    source: str = "bwckschd",
+    skip_details: bool = False,
+) -> dict[str, Any]:
+    """Live-scrape the public zero-login CityU Banner Dynamic Schedule (`bwckschd`)
+    for any term and subject list, save the canonical catalog JSON, and refresh cache."""
+    return agent_tools.refresh_crn_catalog(
+        term=term,
+        subjects=subjects,
+        output_path=output_path,
+        source=source,
+        skip_details=skip_details,
+    )
+
+
+@mcp.tool()
+def ingest_degreeworks_audit(
+    content: str,
+    content_type: str = "auto",
+    major: str | None = None,
+    college: str | None = None,
+    target_credits: float = 15.0,
+    profile_id: str = "live_student_anon",
+    save_profile: bool = False,
+) -> dict[str, Any]:
+    """Parse pasted CityU DegreeWorks text, saved HTML, or JSON for any major/college
+    into a strictly anonymized profile and catalog-filtered `custom_slots`."""
+    return agent_tools.ingest_degreeworks_audit(
+        content=content,
+        content_type=content_type,
+        major=major,
+        college=college,
+        target_credits=target_credits,
+        profile_id=profile_id,
+        save_profile=save_profile,
+    )
+
+
+@mcp.tool()
+def parse_banweb_html_to_catalog(
+    overview_html: str | None = None,
+    detail_html_by_code: dict[str, str] | None = None,
+    term: str = "202702",
+    semester: str | None = None,
+    merge_with_existing: bool = False,
+    save_to_path: str | None = None,
+) -> dict[str, Any]:
+    """Parse CityU Banweb overview and/or section-detail HTML (public `bwckschd`
+    or legacy `hwscrssh`) into the canonical `courses_with_crn.json` schema."""
+    return agent_tools.parse_banweb_html_to_catalog(
+        overview_html=overview_html,
+        detail_html_by_code=detail_html_by_code,
+        term=term,
+        semester=semester,
+        merge_with_existing=merge_with_existing,
+        save_to_path=save_to_path,
     )
 
 

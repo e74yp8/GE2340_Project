@@ -6,7 +6,9 @@ All scheduling executes exclusively through the trained PyTorch checkpoint
 
 from __future__ import annotations
 
+import json
 import os
+import sys
 import time
 from collections import defaultdict
 from pathlib import Path
@@ -44,8 +46,16 @@ from src.catalog import (
 from src.preferences import UserPreference, evaluate_schedule, make_time_grid
 
 _PACKAGE_ROOT = Path(__file__).resolve().parent.parent
+_REPO_ROOT = _PACKAGE_ROOT.parent
 _DEFAULT_CKPT_PATH = _PACKAGE_ROOT / "checkpoints" / "attention_scheduler.pt"
 _DEFAULT_HEATMAP_PATH = _PACKAGE_ROOT / "results" / "timetable_preview.png"
+
+
+def _ensure_repo_root_on_path() -> None:
+    """Ensure the repository root is importable regardless of process CWD."""
+    root_str = str(_REPO_ROOT)
+    if root_str not in sys.path:
+        sys.path.insert(0, root_str)
 
 DAY_NAMES = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
 DAY_FULL_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
@@ -416,6 +426,7 @@ def list_student_profiles() -> dict[str, Any]:
             "profile_id": p.profile_id,
             "label": p.label,
             "major": p.major,
+            "college": getattr(p, "college", None),
             "cohort": p.cohort,
             "credits_applied": float(p.credits_applied),
             "credits_required": float(p.credits_required),
@@ -489,6 +500,7 @@ def get_student_progress(profile_id: str) -> dict[str, Any]:
             "profile_id": profile.profile_id,
             "label": profile.label,
             "major": profile.major,
+            "college": getattr(profile, "college", None),
             "cohort": profile.cohort,
             "credits_applied": float(profile.credits_applied),
             "credits_required": float(profile.credits_required),
@@ -504,17 +516,19 @@ def get_student_progress(profile_id: str) -> dict[str, Any]:
 def search_courses(
     subject: str | None = None,
     query: str | None = None,
-    major: str = "CSC",
+    major: str | None = None,
+    college: str | None = None,
     completed_courses: list[str] | None = None,
     limit: int = 20,
 ) -> dict[str, Any]:
-    """Search the CityU Sem B 2026/27 catalog by subject, keyword, major, and prerequisites."""
+    """Search the CityU catalog by subject, keyword, major/college, and prerequisites."""
     catalog = _get_catalog()
     taken = {str(c).strip().upper() for c in (completed_courses or [])}
     subj_u = subject.strip().upper() if subject else None
     q_l = query.strip().lower() if query else None
     q_tokens = [tok for tok in q_l.split() if tok] if q_l else []
-    major_filter = major.strip().upper() if major else None
+    major_filter = major.strip().upper() if major and major.strip() else None
+    college_filter = college.strip().upper() if college and college.strip() else None
     cap = max(1, min(100, int(limit)))
 
     matches: list[tuple[int, str, dict[str, Any]]] = []
@@ -542,6 +556,7 @@ def search_courses(
             major=major_filter,
             max_combos=6,
             registration_round=_infer_registration_round(code),
+            college=college_filter,
         )
         if not combos:
             continue
@@ -584,6 +599,7 @@ def search_courses(
             "query": query,
             "subject": subj_u,
             "major": major_filter,
+            "college": college_filter,
             "total_matches": len(matches),
             "count": len(results),
             "courses": results,
@@ -604,7 +620,8 @@ def schedule_with_attention(
     course_prefs: dict[str, float] | None = None,
     mode: str = "beam",
     beam_width: int = 3,
-    major: str = "CSC",
+    major: str | None = None,
+    college: str | None = None,
 ) -> dict[str, Any]:
     """Schedule courses using the standalone trained Conflict-Aware Attention-NN.
 
@@ -617,7 +634,8 @@ def schedule_with_attention(
     catalog = _get_catalog()
     slots: list[RequirementSlot] = []
     source_label = ""
-    major_u = major.strip().upper() if major else None
+    major_u = major.strip().upper() if major and major.strip() else None
+    college_u = college.strip().upper() if college and college.strip() else None
 
     if custom_slots:
         source_label = "custom_slots"
@@ -638,6 +656,7 @@ def schedule_with_attention(
                         major=major_u,
                         max_combos=8,
                         registration_round=reg_round,
+                        college=college_u,
                     )
                 )
             if cands:
@@ -661,6 +680,7 @@ def schedule_with_attention(
                 major=major_u,
                 max_combos=8,
                 registration_round=_infer_registration_round(code),
+                college=college_u,
             )
             if combos:
                 slots.append(
@@ -947,3 +967,295 @@ def render_timetable_heatmap(
             "eval": eval_res,
         }
     )
+
+
+def check_data_status(
+    catalog_path: str | None = None,
+    profiles_path: str | None = None,
+) -> dict[str, Any]:
+    """Check whether CityU CRN catalog and student profile data are present and valid.
+
+    Returns CWD-independent status diagnostics plus actionable scaffold commands
+    if the catalog or student profile data need to be created or refreshed.
+    """
+    _ensure_repo_root_on_path()
+    from data_pipeline.crn_scraper import check_catalog_status
+
+    cat_target = Path(catalog_path).expanduser().resolve() if catalog_path else DEFAULT_CATALOG_PATH
+    prof_target = Path(profiles_path).expanduser().resolve() if profiles_path else DEFAULT_PROFILES_PATH
+
+    catalog_status = check_catalog_status(cat_target)
+
+    profiles_info: dict[str, Any] = {
+        "exists": prof_target.is_file(),
+        "path": str(prof_target),
+        "valid": False,
+        "count": 0,
+        "profile_ids": [],
+        "term": None,
+        "semester": None,
+        "file_size_bytes": prof_target.stat().st_size if prof_target.is_file() else 0,
+        "error": None,
+    }
+    if prof_target.is_file():
+        try:
+            raw_profs = json.loads(prof_target.read_text(encoding="utf-8"))
+            items = raw_profs.get("profiles", []) if isinstance(raw_profs, dict) else raw_profs
+            if isinstance(items, list):
+                profiles_info["valid"] = True
+                profiles_info["count"] = len(items)
+                profiles_info["profile_ids"] = [
+                    str(it.get("profile_id", "")) for it in items if isinstance(it, dict)
+                ]
+            if isinstance(raw_profs, dict):
+                profiles_info["term"] = raw_profs.get("term")
+                profiles_info["semester"] = raw_profs.get("semester")
+        except Exception as exc:
+            profiles_info["error"] = str(exc)
+
+    actions_needed: list[str] = []
+    if not catalog_status.get("exists"):
+        actions_needed.append(
+            "CRN catalog is missing. Run `python3 -m data_pipeline crn --term 202702` "
+            "(public zero-login Banner schedule) or pass saved Banweb HTML to `parse_banweb_html_to_catalog`."
+        )
+    elif not catalog_status.get("valid"):
+        actions_needed.append(
+            "CRN catalog failed schema validation. Re-scrape with `python3 -m data_pipeline crn --term 202702` "
+            "or inspect errors via `python3 -m data_pipeline validate`."
+        )
+    if not profiles_info["exists"] or not profiles_info["valid"]:
+        actions_needed.append(
+            "No valid saved student profiles found. Ask the student to paste their DegreeWorks audit "
+            "or save it as HTML, then call `ingest_degreeworks_audit` to build solver-ready `custom_slots`."
+        )
+
+    checkpoint_exists = _DEFAULT_CKPT_PATH.is_file()
+    if not checkpoint_exists:
+        actions_needed.append(f"Attention model checkpoint not found at {_DEFAULT_CKPT_PATH}.")
+
+    scaffold_commands = {
+        "refresh_catalog_public": "python3 -m data_pipeline crn --term 202702 --output data/courses_with_crn.json",
+        "refresh_catalog_subjects": "python3 -m data_pipeline crn --term 202702 --subjects CS GE MA --output data/courses_with_crn.json",
+        "parse_saved_banweb_html": "python3 -m data_pipeline crn --term 202702 --from-html-dir <html_dir> --output data/courses_with_crn.json",
+        "validate_catalog": "python3 -m data_pipeline validate --catalog data/courses_with_crn.json",
+        "ingest_degreeworks_cli": "python3 -m data_pipeline degreeworks --from-html <audit.html> --target-credits 15",
+    }
+
+    ready = bool(catalog_status.get("exists") and catalog_status.get("valid") and checkpoint_exists)
+    return _to_json_safe(
+        {
+            "ok": True,
+            "ready": ready,
+            "catalog": catalog_status,
+            "profiles": profiles_info,
+            "checkpoint_exists": checkpoint_exists,
+            "actions_needed": actions_needed,
+            "scaffold_commands": scaffold_commands,
+        }
+    )
+
+
+def refresh_crn_catalog(
+    term: str = "202702",
+    subjects: list[str] | None = None,
+    output_path: str | None = None,
+    source: str = "bwckschd",
+    skip_details: bool = False,
+) -> dict[str, Any]:
+    """Live-scrape CityU Banweb CRN catalog (public zero-login `bwckschd` by default).
+
+    Invalidates the in-memory catalog and CRN caches whenever the default catalog
+    JSON is updated so subsequent tool calls immediately see the refreshed schedule.
+    """
+    global _CATALOG_CACHE, _CRN_INDEX_CACHE
+
+    _ensure_repo_root_on_path()
+    from data_pipeline.crn_scraper import refresh_crn_catalog as _pipeline_refresh
+
+    target_path = Path(output_path).expanduser().resolve() if output_path else DEFAULT_CATALOG_PATH
+    summary = _pipeline_refresh(
+        term=str(term),
+        subjects=subjects,
+        output_path=target_path,
+        source=source,
+        skip_details=bool(skip_details),
+    )
+    if summary.get("ok") and target_path == DEFAULT_CATALOG_PATH.resolve():
+        _CATALOG_CACHE = None
+        _CRN_INDEX_CACHE = None
+    return _to_json_safe(summary)
+
+
+def ingest_degreeworks_audit(
+    content: str,
+    content_type: str = "auto",
+    major: str | None = None,
+    college: str | None = None,
+    target_credits: float = 15.0,
+    profile_id: str = "live_student_anon",
+    save_profile: bool = False,
+) -> dict[str, Any]:
+    """Parse pasted DegreeWorks text, saved HTML, or JSON into anonymized solver-ready slots.
+
+    Auto-detects student major and college from the audit when not explicitly supplied,
+    strips all personal identifiers, filters remaining requirements against the CityU CRN
+    catalog (prerequisites, exclusive courses, restrictions, and TBA sections), and returns
+    `custom_slots` ready to pass directly to `schedule_with_attention`. Does not modify
+    `data/student_profiles.json` unless `save_profile=True` is explicitly set.
+    """
+    global _PROFILES_CACHE
+
+    if not isinstance(content, str) or not content.strip():
+        return {"ok": False, "error": "Provide non-empty DegreeWorks HTML, plain text, JSON, or file path."}
+
+    _ensure_repo_root_on_path()
+    from data_pipeline.degreeworks import ingest_degreeworks
+
+    catalog: dict[str, dict[str, Any]] | None = None
+    catalog_filtered = False
+    if DEFAULT_CATALOG_PATH.is_file():
+        catalog = _get_catalog()
+        catalog_filtered = True
+
+    try:
+        res = ingest_degreeworks(
+            content=content,
+            content_type=content_type,
+            major=major if (major and major.strip()) else None,
+            college=college if (college and college.strip()) else None,
+            target_credits=float(target_credits),
+            profile_id=profile_id,
+            catalog=catalog,
+        )
+    except Exception as exc:
+        return {"ok": False, "error": f"Failed to parse DegreeWorks audit: {exc}"}
+
+    profile_dict = dict(res["profile"])
+    saved_to_profiles = False
+    saved_profiles_path: str | None = None
+
+    if save_profile:
+        prof_path = DEFAULT_PROFILES_PATH
+        if prof_path.is_file():
+            raw = json.loads(prof_path.read_text(encoding="utf-8"))
+        else:
+            raw = {"term": 202702, "semester": "Semester B 2026/27", "profiles": []}
+        profiles_list = list(raw.get("profiles", [])) if isinstance(raw, dict) else list(raw)
+        replaced = False
+        for idx, existing in enumerate(profiles_list):
+            if isinstance(existing, dict) and existing.get("profile_id") == profile_dict["profile_id"]:
+                profiles_list[idx] = profile_dict
+                replaced = True
+                break
+        if not replaced:
+            profiles_list.append(profile_dict)
+        if isinstance(raw, dict):
+            raw["profiles"] = profiles_list
+            out_payload: Any = raw
+        else:
+            out_payload = profiles_list
+        prof_path.parent.mkdir(parents=True, exist_ok=True)
+        prof_path.write_text(json.dumps(out_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        _PROFILES_CACHE = None
+        saved_to_profiles = True
+        saved_profiles_path = str(prof_path)
+
+    return _to_json_safe(
+        {
+            "ok": True,
+            "source_format": res["source_format"],
+            "catalog_filtered": catalog_filtered,
+            "profile": profile_dict,
+            "custom_slots": res["custom_slots"],
+            "completed_courses": res["completed_courses"],
+            "in_progress_courses": res["in_progress_courses"],
+            "still_needed_requirements": res["still_needed_requirements"],
+            "exceptions": res["exceptions"],
+            "summary": res["summary"],
+            "saved_to_profiles": saved_to_profiles,
+            "saved_profiles_path": saved_profiles_path,
+            "next_step": "Pass `custom_slots`, `major`, and `college` directly to `schedule_with_attention(...)`.",
+        }
+    )
+
+
+def parse_banweb_html_to_catalog(
+    overview_html: str | None = None,
+    detail_html_by_code: dict[str, str] | None = None,
+    term: str = "202702",
+    semester: str | None = None,
+    merge_with_existing: bool = False,
+    save_to_path: str | None = None,
+) -> dict[str, Any]:
+    """Parse Banweb overview and/or section-detail HTML into the canonical CityU CRN catalog schema.
+
+    Supports both public `bwckschd` Banner Dynamic Schedule HTML and legacy AIMS `hwscrssh` HTML
+    automatically. Optionally merges with the existing `data/courses_with_crn.json` and/or writes
+    the resulting catalog JSON to disk.
+    """
+    global _CATALOG_CACHE, _CRN_INDEX_CACHE
+
+    if not overview_html and not detail_html_by_code:
+        return {
+            "ok": False,
+            "error": "Provide at least one of `overview_html` or `detail_html_by_code`.",
+        }
+
+    _ensure_repo_root_on_path()
+    from data_pipeline.crn_scraper import build_catalog_from_html, validate_catalog_data
+
+    existing_catalog: dict[str, Any] | None = None
+    if merge_with_existing and DEFAULT_CATALOG_PATH.is_file():
+        existing_catalog = json.loads(DEFAULT_CATALOG_PATH.read_text(encoding="utf-8"))
+
+    try:
+        payload = build_catalog_from_html(
+            overview_html=overview_html,
+            detail_html_by_code=detail_html_by_code,
+            term=str(term),
+            semester=semester,
+            existing_catalog=existing_catalog,
+        )
+        validation = validate_catalog_data(payload)
+    except Exception as exc:
+        return {"ok": False, "error": f"Failed to parse Banweb HTML: {exc}"}
+
+    saved_path_str: str | None = None
+    if save_to_path:
+        out_path = Path(save_to_path).expanduser().resolve()
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        saved_path_str = str(out_path)
+        if out_path == DEFAULT_CATALOG_PATH.resolve():
+            _CATALOG_CACHE = None
+            _CRN_INDEX_CACHE = None
+
+    courses = payload.get("courses", [])
+    courses_summary = [
+        {
+            "full_code": c.get("full_code", ""),
+            "title": c.get("title", ""),
+            "credit": c.get("credit", 0),
+            "num_sections": len(c.get("sections", [])),
+            "crns": [s.get("crn", "") for s in c.get("sections", [])],
+            "prerequisites": c.get("prerequisites", ""),
+            "exclusive_courses": c.get("exclusive_courses", ""),
+        }
+        for c in courses[:50]
+    ]
+
+    result: dict[str, Any] = {
+        "ok": True,
+        "term": payload["term"],
+        "semester": payload["semester"],
+        "total_courses": payload["total_courses"],
+        "total_sections": sum(len(c.get("sections", [])) for c in courses),
+        "course_codes": [c.get("full_code", "") for c in courses],
+        "courses_summary": courses_summary,
+        "validation": validation,
+        "saved_path": saved_path_str,
+    }
+    if saved_path_str is None and len(courses) <= 100:
+        result["catalog"] = payload
+    return _to_json_safe(result)

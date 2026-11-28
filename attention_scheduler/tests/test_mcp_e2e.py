@@ -23,6 +23,10 @@ EXPECTED_TOOLS = {
     "schedule_with_attention",
     "evaluate_crns",
     "render_timetable_heatmap",
+    "check_data_status",
+    "refresh_crn_catalog",
+    "ingest_degreeworks_audit",
+    "parse_banweb_html_to_catalog",
 }
 
 
