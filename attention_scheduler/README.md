@@ -32,35 +32,30 @@ cd /home/ketsuro/CityU/GE2340/GE2340_Project/attention_scheduler
 
 ### Step 2: Register the MCP Server & Agent Skill in Antigravity
 
-Choose either **Option A (workspace-scoped, recommended for this repo)** or **Option B (machine-global)**:
+Antigravity loads MCP servers either from a **workspace plugin** (`.agents/plugins/<plugin>/mcp_config.json` with a `plugin.json`) or globally from **`~/.gemini/config/mcp_config.json`**.
 
-#### Option A — Workspace-Scoped (`.agents/` inside your workspace)
+> **Note (64-character tool-name limit):** Plugin MCP tools are prefixed as `mcp_<plugin>_<server>_<tool>`. Keep the plugin folder (`cityu`) and server key (`cityu-attn`) short so all 10 tools stay under 64 characters.
+
+#### Option A — Workspace-Scoped Plugin *(Recommended)*
 ```bash
-# 1. Copy the MCP server config into your workspace
-mkdir -p /home/ketsuro/CityU/GE2340/GE2340_Project/.agents
-cp /home/ketsuro/CityU/GE2340/GE2340_Project/attention_scheduler/mcp_config.example.json \
-   /home/ketsuro/CityU/GE2340/GE2340_Project/.agents/mcp_config.json
-
-# 2. Copy the Agent Skill into your workspace
-mkdir -p /home/ketsuro/CityU/GE2340/GE2340_Project/.agents/skills/cityu-timetable-scheduler
-cp /home/ketsuro/CityU/GE2340/GE2340_Project/attention_scheduler/skill/cityu-timetable-scheduler/SKILL.md \
-   /home/ketsuro/CityU/GE2340/GE2340_Project/.agents/skills/cityu-timetable-scheduler/SKILL.md
+mkdir -p .agents/plugins/cityu/skills/cityu-timetable-scheduler
+printf '{\n  "name": "cityu"\n}\n' > .agents/plugins/cityu/plugin.json
+cp attention_scheduler/mcp_config.example.json .agents/plugins/cityu/mcp_config.json
+cp attention_scheduler/skill/cityu-timetable-scheduler/SKILL.md \
+   .agents/plugins/cityu/skills/cityu-timetable-scheduler/SKILL.md
 ```
 
-#### Option B — Machine-Global (`~/.gemini/`)
+#### Option B — Machine-Global (`~/.gemini/config/`)
 ```bash
-# 1. Merge the "cityu-timetable-attention" entry from mcp_config.example.json into ~/.gemini/antigravity/mcp_config.json
-#    (or inspect/copy ~/.gemini/config/mcp_config.json depending on your Antigravity setup):
-mkdir -p ~/.gemini/config ~/.gemini/antigravity/skills/cityu-timetable-scheduler
-cp /home/ketsuro/CityU/GE2340/GE2340_Project/attention_scheduler/mcp_config.example.json \
-   ~/.gemini/config/cityu-timetable-mcp.json
-
+# 1. Merge the "cityu-attn" entry from attention_scheduler/mcp_config.example.json
+#    into ~/.gemini/config/mcp_config.json.
 # 2. Install the Agent Skill globally so any workspace can invoke it:
-cp /home/ketsuro/CityU/GE2340/GE2340_Project/attention_scheduler/skill/cityu-timetable-scheduler/SKILL.md \
-   ~/.gemini/antigravity/skills/cityu-timetable-scheduler/SKILL.md
+mkdir -p ~/.gemini/config/skills/cityu-timetable-scheduler
+cp attention_scheduler/skill/cityu-timetable-scheduler/SKILL.md \
+   ~/.gemini/config/skills/cityu-timetable-scheduler/SKILL.md
 ```
 
-*(If your `.venv` is in a different path than `/home/ketsuro/CityU/GE2340/.venv/bin/python`, update `"command"`, `"cwd"`, and `"PYTHONPATH"` in your copied `mcp_config.json`.)*
+*(Replace `/PATH/TO/GE2340_Project` in `mcp_config.json` with your actual clone and `.venv` paths.)*
 
 ### Step 3: Try It Immediately
 

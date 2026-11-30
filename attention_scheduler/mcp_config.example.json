@@ -1,14 +1,13 @@
 {
   "mcpServers": {
-    "cityu-timetable-attention": {
-      "command": "/home/ketsuro/CityU/GE2340/.venv/bin/python",
+    "cityu-attn": {
+      "command": "/PATH/TO/GE2340_Project/.venv/bin/python",
       "args": [
         "-m",
         "src.mcp_server"
       ],
-      "cwd": "/home/ketsuro/CityU/GE2340/GE2340_Project/attention_scheduler",
       "env": {
-        "PYTHONPATH": "/home/ketsuro/CityU/GE2340/GE2340_Project/attention_scheduler",
+        "PYTHONPATH": "/PATH/TO/GE2340_Project/attention_scheduler",
         "MPLCONFIGDIR": "/tmp/matplotlib"
       }
     }

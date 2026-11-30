@@ -215,8 +215,12 @@ def test_skill_config_readme_results_and_repo_hygiene() -> None:
     cfg_path = PKG_ROOT / "mcp_config.example.json"
     cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
     assert "mcpServers" in cfg
-    srv = cfg["mcpServers"]["cityu-timetable-attention"]
+    srv_name = "cityu-attn"
+    srv = cfg["mcpServers"][srv_name]
     assert "src.mcp_server" in srv["args"]
+    # Ensure plugin-prefixed tool names stay within the 64-character MCP client limit
+    for tool_name in EXPECTED_TOOLS:
+        assert len(f"mcp_cityu_{srv_name}_{tool_name}") <= 64, tool_name
 
     readme = PKG_ROOT / "README.md"
     assert readme.exists() and readme.stat().st_size > 1000

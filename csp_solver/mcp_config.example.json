@@ -1,14 +1,13 @@
 {
   "mcpServers": {
-    "cityu-timetable-csp": {
-      "command": "/home/ketsuro/CityU/GE2340/.venv/bin/python",
+    "cityu-csp": {
+      "command": "/PATH/TO/GE2340_Project/.venv/bin/python",
       "args": [
         "-m",
         "csp_solver.src.mcp_server"
       ],
-      "cwd": "/home/ketsuro/CityU/GE2340/GE2340_Project",
       "env": {
-        "PYTHONPATH": "/home/ketsuro/CityU/GE2340/GE2340_Project"
+        "PYTHONPATH": "/PATH/TO/GE2340_Project"
       }
     }
   }

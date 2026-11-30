@@ -124,8 +124,12 @@ class TestCSPMCPStaticBoundariesAndArtifacts(unittest.TestCase):
         self.assertTrue(cfg_path.is_file())
         cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
         self.assertIn("mcpServers", cfg)
-        srv = cfg["mcpServers"]["cityu-timetable-csp"]
+        srv_name = "cityu-csp"
+        srv = cfg["mcpServers"][srv_name]
         self.assertIn("csp_solver.src.mcp_server", srv["args"])
+        # Ensure plugin-prefixed tool names stay within the 64-character MCP client limit
+        for tool_name in EXPECTED_CSP_TOOLS:
+            self.assertLessEqual(len(f"mcp_cityu_{srv_name}_{tool_name}"), 64, tool_name)
 
         skill_md = CSP_DIR / "skill" / "cityu-timetable-csp" / "SKILL.md"
         self.assertTrue(skill_md.is_file())

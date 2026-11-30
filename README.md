@@ -55,45 +55,44 @@ python3 -m venv .venv
 
 > **Windows PowerShell note:** Replace `.venv/bin/python` and `.venv/bin/pip` with `.venv\Scripts\python.exe` and `.venv\Scripts\pip.exe` in commands and `mcp_config.json`. *(Keep `.venv` outside git — it is already in `.gitignore`.)*
 
-### Step 2: Install the Agent Skill(s)
+### Step 2: Install the MCP Server(s) & Agent Skill(s) in Antigravity
 
-Copy the Skill(s) you want into your workspace `.agents/skills/` folder (or globally into `~/.gemini/antigravity/skills/`):
+Antigravity loads MCP servers either via a **workspace plugin** (recommended — bundles skills + MCP servers cleanly inside any workspace) or via your **global config** (`~/.gemini/config/mcp_config.json`).
+
+> **Important (64-character tool-name limit):** Antigravity namespaces plugin MCP tools as `mcp_<plugin_dir>_<server_key>_<tool_name>`, and drops any tool whose prefixed name exceeds **64 characters**. Keep the plugin folder (`cityu`) and server keys (`cityu-csp`, `cityu-attn`) short so all 10 + 10 tools register cleanly.
+
+#### Option A — Workspace-Scoped Plugin *(Recommended)*
+
+Create `.agents/plugins/cityu/` in your target workspace (replacing `/PATH/TO/GE2340_Project` with your actual clone path):
 
 ```bash
-# Workspace-scoped (recommended)
-mkdir -p .agents/skills/cityu-timetable-csp .agents/skills/cityu-timetable-scheduler
+mkdir -p .agents/plugins/cityu/skills/cityu-timetable-csp \
+         .agents/plugins/cityu/skills/cityu-timetable-scheduler
 
 cp csp_solver/skill/cityu-timetable-csp/SKILL.md \
-   .agents/skills/cityu-timetable-csp/SKILL.md
+   .agents/plugins/cityu/skills/cityu-timetable-csp/SKILL.md
 
 cp attention_scheduler/skill/cityu-timetable-scheduler/SKILL.md \
-   .agents/skills/cityu-timetable-scheduler/SKILL.md
+   .agents/plugins/cityu/skills/cityu-timetable-scheduler/SKILL.md
 
-# Or machine-global (available in every Antigravity workspace)
-# mkdir -p ~/.gemini/antigravity/skills/cityu-timetable-csp ~/.gemini/antigravity/skills/cityu-timetable-scheduler
-# cp csp_solver/skill/cityu-timetable-csp/SKILL.md ~/.gemini/antigravity/skills/cityu-timetable-csp/SKILL.md
-# cp attention_scheduler/skill/cityu-timetable-scheduler/SKILL.md ~/.gemini/antigravity/skills/cityu-timetable-scheduler/SKILL.md
+printf '{\n  "name": "cityu"\n}\n' > .agents/plugins/cityu/plugin.json
 ```
 
-### Step 3: Register the MCP Server(s)
-
-Create `.agents/mcp_config.json` in the workspace (or merge into `~/.gemini/antigravity/mcp_config.json`), replacing `/PATH/TO/GE2340_Project` with your actual clone path. Both servers are **completely standalone** — enable `cityu-timetable-csp` alone, `cityu-timetable-attention` alone, or **both** together:
+Then write `.agents/plugins/cityu/mcp_config.json` (enable `cityu-csp` alone, `cityu-attn` alone, or **both** together):
 
 ```json
 {
   "mcpServers": {
-    "cityu-timetable-csp": {
+    "cityu-csp": {
       "command": "/PATH/TO/GE2340_Project/.venv/bin/python",
       "args": ["-m", "csp_solver.src.mcp_server"],
-      "cwd": "/PATH/TO/GE2340_Project",
       "env": {
         "PYTHONPATH": "/PATH/TO/GE2340_Project"
       }
     },
-    "cityu-timetable-attention": {
+    "cityu-attn": {
       "command": "/PATH/TO/GE2340_Project/.venv/bin/python",
       "args": ["-m", "src.mcp_server"],
-      "cwd": "/PATH/TO/GE2340_Project/attention_scheduler",
       "env": {
         "PYTHONPATH": "/PATH/TO/GE2340_Project/attention_scheduler",
         "MPLCONFIGDIR": "/tmp/matplotlib"
@@ -102,6 +101,16 @@ Create `.agents/mcp_config.json` in the workspace (or merge into `~/.gemini/anti
   }
 }
 ```
+
+#### Option B — Global Configuration *(Available in Every Workspace)*
+
+1. Merge the `"cityu-csp"` and/or `"cityu-attn"` entries above into **`~/.gemini/config/mcp_config.json`**.
+2. Copy the skill(s) into **`~/.gemini/config/skills/`**:
+   ```bash
+   mkdir -p ~/.gemini/config/skills/cityu-timetable-csp ~/.gemini/config/skills/cityu-timetable-scheduler
+   cp csp_solver/skill/cityu-timetable-csp/SKILL.md ~/.gemini/config/skills/cityu-timetable-csp/SKILL.md
+   cp attention_scheduler/skill/cityu-timetable-scheduler/SKILL.md ~/.gemini/config/skills/cityu-timetable-scheduler/SKILL.md
+   ```
 
 *(Reference templates are also provided at [`csp_solver/mcp_config.example.json`](csp_solver/mcp_config.example.json) and [`attention_scheduler/mcp_config.example.json`](attention_scheduler/mcp_config.example.json).)*
 
